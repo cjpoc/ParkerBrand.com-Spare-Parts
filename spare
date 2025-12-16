@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParkerBrand Spare Parts</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    select, button { padding: 8px; margin: 10px 0; width: 100%; }
+    ul { list-style: none; padding: 0; }
+    li { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    a { text-decoration: none; color: blue; }
+  </style>
+</head>
+<body>
+  <h1>ParkerBrand Spare Parts</h1>
+  
+  <label for="modelSelect">Select Model:</label>
+  <select id="modelSelect">
+    <option value="">Loading models...</option>
+  </select>
+
+  <ul id="partsList"></ul>
+
+  <script src="https://cdn.jsdelivr.net/npm/tabletop@1.6.0/src/tabletop.min.js"></script>
+  <script>
+    const sheetURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSNMpsqhh52rX9Ookh1eGGUaAYPy3gJgXy9TE99HBzIPzlmWbKNnoQ9gZp-lpTHwSLTd889Z_hUGPXC/pubhtml';
+
+    let models = [];
+    let parts = [];
+
+    function populateModels() {
+      const select = document.getElementById('modelSelect');
+      select.innerHTML = '<option value="">Select a model</option>';
+      models.forEach(m => {
+        const option = document.createElement('option');
+        option.value = m.ModelID;
+        option.textContent = m.ModelName;
+        select.appendChild(option);
+      });
+    }
+
+    function showParts(modelID) {
+      const list = document.getElementById('partsList');
+      list.innerHTML = '';
+      const filtered = parts.filter(p => p.ModelID === modelID);
+      if(filtered.length === 0) {
+        list.innerHTML = '<li>No parts found for this model.</li>';
+        return;
+      }
+      filtered.forEach(p => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${p.PartName}</strong> (${p.PartNumber})<br>
+                        <a href="${p.StoreURL}" target="_blank">Order</a>`;
+        if(p.ImageURL) {
+          li.innerHTML += `<br><img src="${p.ImageURL}" alt="${p.PartName}" style="max-width:100px;margin-top:5px;">`;
+        }
+        list.appendChild(li);
+      });
+    }
+
+    function init() {
+      Tabletop.init({
+        key: sheetURL,
+        callback: function(data, tabletop) {
+          models = data['Models'].elements;
+          parts = data['Spare Parts'].elements;
+          populateModels();
+        },
+        simpleSheet: false
+      });
+    }
+
+    document.getElementById('modelSelect').addEventListener('change', e => {
+      showParts(e.target.value);
+    });
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+
